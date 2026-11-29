@@ -365,6 +365,16 @@ export default function BenchmarkPage() {
               </div>
             </section>
 
+            {/* Run Notes Callout */}
+            {runData.notes && (
+              <div className="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+                <div className="flex items-start gap-2 leading-relaxed">
+                  <span aria-hidden="true">ℹ️</span>
+                  <span>{runData.notes}</span>
+                </div>
+              </div>
+            )}
+
             {/* Country Comparison */}
             <section className="space-y-4">
               <div>

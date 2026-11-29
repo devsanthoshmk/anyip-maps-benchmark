@@ -66,4 +66,5 @@ export interface RunSummary {
   variance?: VarianceData;
   sticky_continuity?: StickyContinuityData;
   account_usage_delta_bytes?: number;
+  notes?: string;
 }

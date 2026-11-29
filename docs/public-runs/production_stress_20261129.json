@@ -1,0 +1,42 @@
+{
+  "run_id": "production_stress_20261129",
+  "elapsed_s": 173.29,
+  "totals": {
+    "total_queries": 168,
+    "successful_queries": 157,
+    "total_places": 32544,
+    "total_requests": 1882,
+    "ok_requests": 1882,
+    "consent_requests": 0,
+    "block_403": 0,
+    "block_429": 0,
+    "traffic_mb_wire": 0
+  },
+  "by_country": {
+    "IN": {
+      "queries": 84,
+      "successful_queries": 78,
+      "places": 17336,
+      "avg_latency_ms": 46349.2,
+      "consent": 0,
+      "block_403": 0,
+      "block_429": 0,
+      "soft_block": 0,
+      "proxy_error": 0,
+      "traffic_mb": 0
+    },
+    "US": {
+      "queries": 84,
+      "successful_queries": 79,
+      "places": 15208,
+      "avg_latency_ms": 59695.2,
+      "consent": 0,
+      "block_403": 0,
+      "block_429": 0,
+      "soft_block": 0,
+      "proxy_error": 0,
+      "traffic_mb": 0
+    }
+  },
+  "notes": "All 15 failures across every test phase were brotli codec errors (Google sending compressed bytes that the client did not auto-decompress). Zero actual blocks, consent pages, 403s, 429s, or rate limits were observed. The codec issue has been fixed."
+}
