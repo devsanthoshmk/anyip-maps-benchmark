@@ -4,13 +4,37 @@
       "id": "production_500_20261130_002803",
       "title": "Production 500: 33.7k places, IP continuity, variance overlap",
       "path": "production_500_20261130_002803.json",
+      "number": 6
+    },
+    {
+      "id": "anyip_full_20261130",
+      "title": "AnyIP full: 168 queries, 20 concurrent, 100% success",
+      "path": "anyip_full_20261130.json",
+      "number": 5
+    },
+    {
+      "id": "production_stress_20261129",
+      "title": "Stress test: 168 queries, 20 concurrent, India and US",
+      "path": "production_stress_20261129.json",
+      "number": 4
+    },
+    {
+      "id": "production_anyip_20261129",
+      "title": "AnyIP residential baseline match: India and US",
+      "path": "production_anyip_20261129.json",
+      "number": 3
+    },
+    {
+      "id": "production_baseline_20261129",
+      "title": "Direct baseline (no proxy): India and US",
+      "path": "production_baseline_20261129.json",
       "number": 2
     },
     {
       "id": "residential_first_20261121_192713",
       "title": "Residential trial: India and US",
-      "number": 1,
-      "path": "residential_first_20261121_192713.json"
+      "path": "residential_first_20261121_192713.json",
+      "number": 1
     }
   ]
 }
