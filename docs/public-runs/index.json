@@ -2,33 +2,9 @@
   "runs": [
     {
       "id": "production_500_20261130_002803",
-      "title": "Production 500: full telemetry, IP continuity, variance overlap",
+      "title": "Production 500: 33.7k places, IP continuity, variance overlap",
       "path": "production_500_20261130_002803.json",
-      "number": 6
-    },
-    {
-      "id": "anyip_full_20261130",
-      "title": "Production AnyIP: 168 queries, 20 concurrent, 100% success",
-      "number": 5,
-      "path": "anyip_full_20261130.json"
-    },
-    {
-      "id": "production_stress_20261129",
-      "title": "Production stress test: 20 concurrent, India and US",
-      "number": 4,
-      "path": "production_stress_20261129.json"
-    },
-    {
-      "id": "production_anyip_20261129",
-      "title": "Production baseline match: AnyIP Residential, India and US",
-      "number": 3,
-      "path": "production_anyip_20261129.json"
-    },
-    {
-      "id": "production_baseline_20261129",
-      "title": "Production baseline: Direct (no proxy), India and US",
-      "number": 2,
-      "path": "production_baseline_20261129.json"
+      "number": 2
     },
     {
       "id": "residential_first_20261121_192713",
