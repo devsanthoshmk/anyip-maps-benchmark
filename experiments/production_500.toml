@@ -1,0 +1,38 @@
+# Production-scale AnyIP benchmark: 500 queries, full telemetry
+[run]
+id = "production_500"
+country = "IN"
+query_panel = "queries/panel_500.csv"
+depth_pages = 1
+quota_cap_mb = 500
+rate_limit_rps = 8.0
+witness_mode = "dual"
+enrich = false
+max_parallel = 20
+ip_probe_every = 0
+
+[[arms]]
+name = "anyip_variance_in"
+kind = "variance"
+pool = "residential"
+country = "IN"
+queries_per_session = 250
+sesstime_min = 20
+same_ip_repeats = 2
+new_ip_repeats = 2
+repeat_delay_s = 15
+parallel_variance_queries = 20
+include_local = false
+
+[[arms]]
+name = "anyip_variance_us"
+kind = "variance"
+pool = "residential"
+country = "US"
+queries_per_session = 250
+sesstime_min = 20
+same_ip_repeats = 2
+new_ip_repeats = 2
+repeat_delay_s = 15
+parallel_variance_queries = 20
+include_local = false

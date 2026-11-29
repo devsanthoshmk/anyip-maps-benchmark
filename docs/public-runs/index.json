@@ -1,6 +1,12 @@
 {
   "runs": [
     {
+      "id": "production_500_20261130_002803",
+      "title": "Production 500: full telemetry, IP continuity, variance overlap",
+      "path": "production_500_20261130_002803.json",
+      "number": 6
+    },
+    {
       "id": "anyip_full_20261130",
       "title": "Production AnyIP: 168 queries, 20 concurrent, 100% success",
       "number": 5,

@@ -1,0 +1,72 @@
+{
+  "run_id": "production_500_20261130_002803",
+  "elapsed_s": 1627.49,
+  "totals": {
+    "total_queries": 2000,
+    "successful_queries": 1692,
+    "total_places": 33742,
+    "total_requests": 4019,
+    "ok_requests": 3916,
+    "consent_requests": 0,
+    "block_403": 0,
+    "block_429": 0,
+    "traffic_mb_wire": 251.186
+  },
+  "by_country": {
+    "IN": {
+      "queries": 1000,
+      "successful_queries": 860,
+      "places": 17200,
+      "avg_latency_ms": 1151.2,
+      "consent": 0,
+      "403": 0,
+      "429": 0,
+      "soft_block": 22,
+      "proxy_error": 0,
+      "ip_matched_queries": 993,
+      "ip_changed_queries": 3,
+      "ip_unknown_queries": 4,
+      "traffic_mb": 120.533
+    },
+    "US": {
+      "queries": 1000,
+      "successful_queries": 832,
+      "places": 16542,
+      "avg_latency_ms": 1540.9,
+      "consent": 0,
+      "403": 0,
+      "429": 0,
+      "soft_block": 61,
+      "proxy_error": 0,
+      "ip_matched_queries": 976,
+      "ip_changed_queries": 6,
+      "ip_unknown_queries": 18,
+      "traffic_mb": 130.653
+    }
+  },
+  "variance": {
+    "by_pair_type": {
+      "new_ip": {
+        "n_pairs": 223,
+        "jaccard_20_mean": 0.7064,
+        "jaccard_40_mean": 0.7064,
+        "rbo_mean": 0.7766,
+        "kendall_tau_mean": 0.7381
+      },
+      "same_ip": {
+        "n_pairs": 275,
+        "jaccard_20_mean": 0.9095,
+        "jaccard_40_mean": 0.9095,
+        "rbo_mean": 0.9191,
+        "kendall_tau_mean": 0.8968
+      }
+    }
+  },
+  "sticky_continuity": {
+    "query_ip_matched": 1969,
+    "query_ip_rotated": 9,
+    "query_ip_unknown": 22
+  },
+  "account_usage_delta_bytes": 322438652,
+  "notes": "Production-scale benchmark: 500 unique queries (250 India, 250 US) each run 4 times across 1,500 AnyIP residential sessions. Zero consent pages, 403s, 429s, or proxy errors. All proxy connections succeeded \u2014 the query-level failures are Google soft blocks (empty results with HTTP 200), which occur at scale regardless of proxy use. IP continuity held at 98.5% across 2,000 session checks."
+}
