@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Info } from 'lucide-react';
 import {
   RunIndexManifest,
   RunIndexItem,
@@ -229,6 +230,23 @@ export default function BenchmarkPage() {
     if (!manifest?.runs) return [];
     return [...manifest.runs].sort((a, b) => (b.number ?? 0) - (a.number ?? 0));
   }, [manifest]);
+
+  const groupedRuns = useMemo(() => {
+    const fullTelemetry: Array<{ item: RunIndexItem; benchNum: number }> = [];
+    const scraperOnly: Array<{ item: RunIndexItem; benchNum: number }> = [];
+
+    rankedRuns.forEach((item, index) => {
+      const benchNum = item.number ?? rankedRuns.length - index;
+      const summary = runsById[item.id];
+      if (summary?.sticky_continuity && summary?.variance) {
+        fullTelemetry.push({ item, benchNum });
+      } else {
+        scraperOnly.push({ item, benchNum });
+      }
+    });
+
+    return { fullTelemetry, scraperOnly };
+  }, [rankedRuns, runsById]);
 
   // Dynamically aggregated overall metrics across all runs in the manifest
   const overallStats = useMemo(() => {
@@ -464,25 +482,24 @@ export default function BenchmarkPage() {
           </div>
         )}
 
-        {/* Responsive 3-region workspace:
-            - Wide desktop (xl+): Left sticky Benchmarks | Center Telemetry | Right sticky Overall Summary
-            - Tablet/compact (md..<xl): Top 2-col [Overall Summary | Benchmarks], Main Telemetry below
-            - Mobile (<md): Top Overall Summary | Middle Telemetry | Bottom Benchmarks */}
+        {/* Responsive layout:
+            - Wide desktop (xl+): Left sticky Benchmarks | Center Selected Run | Right sticky Overall Summary
+            - Narrower screens (<xl): Single centered column — Top Overall Summary | Middle Selected Run | Bottom Benchmarks */}
         <div
           className={
             hasSidebarContent
-              ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[276px_minmax(0,1fr)_276px] 2xl:grid-cols-[292px_minmax(0,768px)_292px] xl:justify-center gap-8 xl:gap-8 2xl:gap-10 items-start'
+              ? 'grid grid-cols-1 xl:grid-cols-[276px_minmax(0,1fr)_276px] 2xl:grid-cols-[292px_minmax(0,768px)_292px] xl:justify-center gap-10 xl:gap-8 2xl:gap-10 items-start'
               : 'mx-auto max-w-3xl'
           }
         >
-          {/* Left Section (Desktop) / Top-Right (Tablet) / Bottom (Mobile): Benchmark References */}
+          {/* Left Section (xl+) / Bottom (<xl): Benchmark References */}
           {hasSidebarContent && manifest?.runs && (
             <aside
               aria-label="Benchmark references"
-              className="order-3 md:order-2 md:col-span-1 xl:order-1 xl:col-span-1 xl:sticky xl:top-8 xl:self-start min-w-0"
+              className="order-3 xl:order-1 xl:sticky xl:top-8 xl:self-start min-w-0 w-full max-w-3xl mx-auto xl:max-w-none"
             >
-              <section className="rounded-md border border-[#262930] bg-[#131418]/60 p-4 space-y-3.5">
-                <div className="flex items-baseline justify-between gap-2 pb-2.5 border-b border-[#22242a]">
+              <section className="pt-6 border-t border-[#262930] xl:rounded-md xl:border xl:border-[#262930] xl:bg-[#131418]/60 xl:p-4 space-y-3.5">
+                <div className="flex items-baseline justify-between gap-2 xl:pb-2.5 xl:border-b xl:border-[#22242a]">
                   <div>
                     <h2 className="text-sm font-semibold text-[#eeeff2] tracking-tight">
                       Benchmarks
@@ -496,95 +513,71 @@ export default function BenchmarkPage() {
                   </span>
                 </div>
 
-                <div className="space-y-2 md:max-h-[380px] xl:max-h-[calc(100vh-10.5rem)] overflow-y-auto pr-0.5">
-                  {rankedRuns.map((r, index) => {
-                    const isActive = r.id === selectedRunId;
-                    const benchNum = r.number ?? rankedRuns.length - index;
-                    const refPath = `/${benchNum}`;
-
-                    return (
-                      <div
-                        key={r.id}
-                        className={`rounded border p-2.5 transition-colors ${
-                          isActive
-                            ? 'bg-[#17181c] border-[#3b82f6]/50 ring-1 ring-[#3b82f6]/20'
-                            : 'bg-[#101114]/70 border-[#22242a] hover:border-[#2f323a]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <a
-                              href={`?bench=${benchNum}`}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handleSelectRun(r);
-                              }}
-                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium shrink-0 bg-[#1c1e24] text-[#eeeff2] hover:bg-[#252830] transition-colors"
-                              title={`Load Benchmark ${benchNum}`}
-                            >
-                              <span className="text-[#3b82f6]">[{benchNum}]</span>
-                              <span className="text-[#8a8f9c]">{refPath}</span>
-                            </a>
-
-                            {isActive && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 shrink-0">
-                                <span className="h-1 w-1 rounded-full bg-emerald-400" />
-                                Active
-                              </span>
-                            )}
-                          </div>
-
-                          <a
-                            href={resolveRelativeUrl(MANIFEST_URL, r.path)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-[#8a8f9c] hover:text-[#eeeff2] text-[10px] font-mono underline underline-offset-2 transition-colors shrink-0"
-                            title="View raw JSON dataset"
-                          >
-                            json ↗
-                          </a>
-                        </div>
-
-                        <a
-                          href={`?bench=${benchNum}`}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleSelectRun(r);
-                          }}
-                          className="mt-2 block text-xs font-medium text-[#eeeff2] hover:text-[#3b82f6] transition-colors leading-snug"
-                        >
-                          {r.title || `Benchmark ${benchNum}`}
-                        </a>
-
-                        <div className="mt-1.5 flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-mono text-[#5a5e6b] truncate">
-                            {r.id}
-                          </span>
-                          {!isActive ? (
-                            <button
-                              onClick={() => handleSelectRun(r)}
-                              className="shrink-0 text-[10px] font-mono text-[#8a8f9c] hover:text-[#3b82f6] transition-colors"
-                            >
-                              Load →
-                            </button>
-                          ) : (
-                            <span className="shrink-0 text-[10px] font-mono text-[#5a5e6b]">
-                              Loaded
-                            </span>
-                          )}
-                        </div>
+                <div className="space-y-4 xl:max-h-[calc(100vh-10.5rem)] xl:overflow-y-auto xl:pr-0.5">
+                  <div className="space-y-2">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-[11px] font-medium text-[#8a8f9c]">
+                        Full telemetry
+                      </h3>
+                      <span className="text-[11px] font-mono tabular-nums text-[#5a5e6b]">
+                        {groupedRuns.fullTelemetry.length}
+                      </span>
+                    </div>
+                    {groupedRuns.fullTelemetry.length > 0 ? (
+                      <div className="space-y-2">
+                        {groupedRuns.fullTelemetry.map(({ item: r, benchNum }) => (
+                          <BenchmarkRunCard
+                            key={r.id}
+                            run={r}
+                            benchNum={benchNum}
+                            isActive={r.id === selectedRunId}
+                            onSelect={handleSelectRun}
+                          />
+                        ))}
                       </div>
-                    );
-                  })}
+                    ) : (
+                      <p className="text-[11px] text-[#5a5e6b]">
+                        {loadingOverall ? 'Loading runs…' : 'No full-telemetry runs'}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2 pt-1 border-t border-[#22242a] xl:border-t-[#22242a]">
+                    <div className="flex items-baseline justify-between gap-2 pt-2">
+                      <h3 className="text-[11px] font-medium text-[#8a8f9c]">
+                        Scraper-only
+                      </h3>
+                      <span className="text-[11px] font-mono tabular-nums text-[#5a5e6b]">
+                        {groupedRuns.scraperOnly.length}
+                      </span>
+                    </div>
+                    {groupedRuns.scraperOnly.length > 0 ? (
+                      <div className="space-y-2">
+                        {groupedRuns.scraperOnly.map(({ item: r, benchNum }) => (
+                          <BenchmarkRunCard
+                            key={r.id}
+                            run={r}
+                            benchNum={benchNum}
+                            isActive={r.id === selectedRunId}
+                            onSelect={handleSelectRun}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-[#5a5e6b]">
+                        {loadingOverall ? 'Loading runs…' : 'No scraper-only runs'}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </section>
             </aside>
           )}
 
-          {/* Center Section (Desktop) / Bottom Full-Width (Tablet) / Middle (Mobile): Active Telemetry */}
+          {/* Center Section (xl+) / Middle (<xl): Active Telemetry */}
           <main
             className={`${
-              hasSidebarContent ? 'order-2 md:order-3 md:col-span-2 xl:order-2 xl:col-span-1' : ''
+              hasSidebarContent ? 'order-2 xl:order-2' : ''
             } min-w-0 w-full max-w-3xl mx-auto space-y-12 sm:space-y-14`}
           >
             {/* Loading placeholder */}
@@ -601,6 +594,20 @@ export default function BenchmarkPage() {
               <>
                 {/* Decisive Editorial Headline & Numbers */}
                 <section className="space-y-4">
+                  {activeRunItem && (
+                    <div className="flex flex-wrap items-center gap-2.5 text-sm sm:text-base text-[#eeeff2]">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs sm:text-sm font-mono font-medium shrink-0 bg-[#1c1e24]">
+                        <span className="text-[#3b82f6]">[{activeRunItem.number ?? '?'}]</span>
+                        {manifest?.runs?.length ? (
+                          <span className="text-[#8a8f9c]">/{manifest.runs.length}</span>
+                        ) : null}
+                      </span>
+                      <span className="font-medium text-[#eeeff2] leading-snug">
+                        {activeRunItem.title || activeRunItem.id}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex flex-col gap-1.5">
                     <div className="text-5xl sm:text-6xl font-medium tracking-tight text-[#eeeff2] tabular-nums font-mono">
                       {stats.totals.total_places.toLocaleString()}
@@ -641,9 +648,9 @@ export default function BenchmarkPage() {
 
                 {/* Run Notes Callout */}
                 {runData.notes && (
-                  <div className="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
-                    <div className="flex items-start gap-2 leading-relaxed">
-                      <span aria-hidden="true">ℹ️</span>
+                  <div className="rounded-md border border-[#262930] border-l-2 border-l-[#3b82f6]/70 bg-[#131418]/80 px-4 py-3 text-xs text-[#b8bcc8]">
+                    <div className="flex items-start gap-2.5 leading-relaxed">
+                      <Info className="h-3.5 w-3.5 text-[#3b82f6] shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{runData.notes}</span>
                     </div>
                   </div>
@@ -947,13 +954,181 @@ export default function BenchmarkPage() {
             )}
           </main>
 
-          {/* Right Section (Desktop) / Top-Left (Tablet) / Top (Mobile): Overall Summary */}
+          {/* Right Section (xl+) / Top (<xl): Overall Summary */}
           {hasSidebarContent && (
             <aside
               aria-label="Overall summary"
-              className="order-1 md:order-1 md:col-span-1 xl:order-3 xl:col-span-1 xl:sticky xl:top-8 xl:self-start min-w-0"
+              className="order-1 xl:order-3 xl:sticky xl:top-8 xl:self-start min-w-0 w-full max-w-3xl mx-auto xl:max-w-none"
             >
-              <section className="rounded-md border border-[#262930] bg-[#131418]/75 p-4 space-y-4">
+              {/* Single-column (<xl): Open editorial pattern matching the active session view */}
+              <section className="xl:hidden pb-10 border-b border-[#262930] space-y-6">
+                <div className="flex items-center justify-between gap-2 text-xs text-[#8a8f9c]">
+                  <span className="font-semibold text-[#eeeff2] tracking-tight">
+                    Overall summary
+                  </span>
+                  <span className="font-mono text-[11px] text-[#5a5e6b]">
+                    {overallStats
+                      ? overallStats.loadedCount < overallStats.totalCount
+                        ? `${overallStats.loadedCount} / ${overallStats.totalCount} runs`
+                        : `${overallStats.loadedCount} published ${overallStats.loadedCount === 1 ? 'run' : 'runs'}`
+                      : 'Loading runs…'}
+                  </span>
+                </div>
+
+                {!overallStats ? (
+                  <div className="space-y-3 py-2">
+                    <div className="h-10 w-36 rounded bg-[#17181c] animate-pulse" />
+                    <div className="h-5 w-64 rounded bg-[#17181c] animate-pulse" />
+                    <div className="h-4 w-48 rounded bg-[#17181c] animate-pulse" />
+                  </div>
+                ) : (
+                  <>
+                    <div className="space-y-4">
+                      <div className="flex flex-col gap-1.5">
+                        <div className="text-5xl font-medium tracking-tight text-[#eeeff2] tabular-nums font-mono">
+                          {overallStats.totalPlaces.toLocaleString()}
+                        </div>
+                        <p className="text-lg font-normal text-[#eeeff2] tracking-tight">
+                          place records extracted across {overallStats.successfulQueries.toLocaleString()} completed searches overall
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#8a8f9c] pt-1">
+                        <div>
+                          <span className="font-medium text-[#eeeff2] tabular-nums font-mono">
+                            {overallStats.successfulQueries.toLocaleString()} / {overallStats.totalQueries.toLocaleString()}
+                          </span>{' '}
+                          <span>successful searches ({formatPercent(overallStats.querySuccessPct, 0)})</span>
+                        </div>
+
+                        <span className="text-[#3a3d48] select-none" aria-hidden="true">•</span>
+
+                        <div>
+                          <span className="font-medium text-[#eeeff2] tabular-nums font-mono">
+                            {formatDuration(overallStats.totalElapsedS)}
+                          </span>{' '}
+                          <span>duration</span>
+                        </div>
+
+                        <span className="text-[#3a3d48] select-none" aria-hidden="true">•</span>
+
+                        <div>
+                          <span className="font-medium text-[#eeeff2] tabular-nums font-mono">
+                            {overallStats.totalRequests.toLocaleString()}
+                          </span>{' '}
+                          <span>HTTP attempts ({formatPercent(overallStats.okRequestPct, 1)} OK)</span>
+                        </div>
+
+                        <span className="text-[#3a3d48] select-none" aria-hidden="true">•</span>
+
+                        <div>
+                          <span className="font-medium text-[#eeeff2] tabular-nums font-mono">
+                            {overallStats.totalAccountMb !== null
+                              ? formatDataVolume(overallStats.totalAccountMb)
+                              : overallStats.wireReportedRuns > 0
+                                ? formatDataVolume(overallStats.totalWireMb)
+                                : '—'}
+                          </span>{' '}
+                          <span>
+                            AnyIP usage
+                            {overallStats.accountMeteredRuns > 0 && overallStats.wireReportedRuns > 0
+                              ? ` (${formatDataVolume(overallStats.totalWireMb)} wire)`
+                              : ''}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 text-xs text-[#8a8f9c]">
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+                        <span>
+                          <span className="font-mono tabular-nums text-[#eeeff2]">
+                            {overallStats.okRequests.toLocaleString()}
+                          </span>{' '}
+                          OK requests
+                        </span>
+                        <span>
+                          <span className="font-mono tabular-nums text-[#eeeff2]">
+                            {overallStats.hardBlocks.toLocaleString()}
+                          </span>{' '}
+                          hard blocks
+                        </span>
+                        <span>
+                          <span className="font-mono tabular-nums text-[#eeeff2]">
+                            {overallStats.consentRequests.toLocaleString()}
+                          </span>{' '}
+                          consent
+                        </span>
+                        <span>
+                          <span className="font-mono tabular-nums text-[#eeeff2]">
+                            {overallStats.softBlocks.toLocaleString()}
+                          </span>{' '}
+                          soft blocks
+                        </span>
+                      </div>
+                    </div>
+
+                    {overallStats.stickyTotal > 0 && (
+                      <div className="space-y-2.5">
+                        <div className="flex items-baseline justify-between text-xs">
+                          <span className="text-[#8a8f9c]">
+                            Overall session IP continuity ({overallStats.stickyRuns}{' '}
+                            {overallStats.stickyRuns === 1 ? 'run' : 'runs'})
+                          </span>
+                          <span className="font-mono tabular-nums text-[#eeeff2] font-medium">
+                            {formatPercent(overallStats.stickyMatchedPct, 1)}
+                          </span>
+                        </div>
+
+                        <div
+                          className="h-2 w-full bg-[#18191e] rounded-sm overflow-hidden flex"
+                          aria-label="Overall IP continuity proportion bar"
+                        >
+                          <div
+                            style={{ width: `${overallStats.stickyMatchedPct}%` }}
+                            className="bg-[#3b82f6] h-full transition-all duration-300"
+                          />
+                          <div
+                            style={{ width: `${overallStats.stickyRotatedPct}%` }}
+                            className="bg-amber-500 h-full transition-all duration-300"
+                          />
+                          <div
+                            style={{ width: `${overallStats.stickyUnknownPct}%` }}
+                            className="bg-[#3a3d48] h-full transition-all duration-300"
+                          />
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-5 text-xs">
+                          <div className="flex items-center gap-1.5">
+                            <span className="h-2 w-2 rounded-full bg-[#3b82f6]" aria-hidden="true" />
+                            <span className="text-[#eeeff2] font-mono tabular-nums">
+                              {overallStats.stickyMatched.toLocaleString()} matched
+                            </span>
+                            <span className="text-[#8a8f9c]">
+                              ({formatPercent(overallStats.stickyMatchedPct, 0)})
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
+                            <span className="text-[#eeeff2] font-mono tabular-nums">
+                              {overallStats.stickyRotated.toLocaleString()} rotated
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="h-2 w-2 rounded-full bg-[#3a3d48]" aria-hidden="true" />
+                            <span className="text-[#eeeff2] font-mono tabular-nums">
+                              {overallStats.stickyUnknown.toLocaleString()} untracked
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+
+              {/* Desktop (xl+): Compact sticky sidebar */}
+              <section className="hidden xl:block rounded-md border border-[#262930] bg-[#131418]/75 p-4 space-y-4">
                 <div className="flex items-baseline justify-between gap-2 pb-2.5 border-b border-[#22242a]">
                   <div>
                     <h2 className="text-sm font-semibold text-[#eeeff2] tracking-tight">
@@ -1140,6 +1315,117 @@ export default function BenchmarkPage() {
                 )}
               </section>
             </aside>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BenchmarkRunCard({
+  run,
+  benchNum,
+  isActive,
+  onSelect,
+}: {
+  run: RunIndexItem;
+  benchNum: number;
+  isActive: boolean;
+  onSelect: (run: RunIndexItem) => void;
+}) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => onSelect(run)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(run);
+        }
+      }}
+      className={`group cursor-pointer rounded border p-3 xl:p-2.5 transition-colors ${
+        isActive
+          ? 'bg-[#17181c] border-[#3b82f6]/50 ring-1 ring-[#3b82f6]/20'
+          : 'bg-[#131418]/60 border-[#22242a] hover:border-[#3b82f6]/40 hover:bg-[#16181d]'
+      }`}
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center xl:flex-col xl:items-stretch justify-between gap-2.5 xl:gap-1.5">
+        <div className="flex items-start sm:items-center xl:items-start gap-2.5 xl:flex-col xl:gap-1.5 min-w-0">
+          <div className="flex items-center justify-between gap-2 w-full xl:w-full sm:w-auto">
+            <a
+              href={`?bench=${benchNum}`}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onSelect(run);
+              }}
+              className="inline-flex items-center px-2 py-0.5 xl:px-1.5 rounded text-xs xl:text-[11px] font-mono font-medium shrink-0 bg-[#1c1e24] text-[#3b82f6] group-hover:bg-[#252830] transition-colors"
+              title={`Load Benchmark ${benchNum}`}
+            >
+              [{benchNum}]
+            </a>
+
+            <a
+              href={resolveRelativeUrl(MANIFEST_URL, run.path)}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="hidden xl:inline text-[#8a8f9c] hover:text-[#eeeff2] text-[10px] font-mono underline underline-offset-2 transition-colors shrink-0"
+              title="View raw JSON dataset"
+            >
+              json ↗
+            </a>
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <a
+              href={`?bench=${benchNum}`}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onSelect(run);
+              }}
+              className="block text-xs font-medium text-[#eeeff2] group-hover:text-[#3b82f6] transition-colors leading-snug"
+            >
+              {run.title || `Benchmark ${benchNum}`}
+            </a>
+            <div className="mt-0.5 flex items-center justify-between gap-2">
+              <span className="text-[11px] xl:text-[10px] font-mono text-[#5a5e6b] truncate">
+                {run.id}
+              </span>
+              {!isActive ? (
+                <span className="hidden xl:inline shrink-0 text-[10px] font-mono text-[#8a8f9c] group-hover:text-[#3b82f6] transition-colors">
+                  Load →
+                </span>
+              ) : (
+                <span className="hidden xl:inline shrink-0 text-[10px] font-mono text-[#5a5e6b]">
+                  Loaded
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 text-xs shrink-0 xl:hidden">
+          <a
+            href={resolveRelativeUrl(MANIFEST_URL, run.path)}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="text-[#8a8f9c] hover:text-[#eeeff2] text-[11px] font-mono underline underline-offset-2 transition-colors"
+            title="View raw JSON dataset"
+          >
+            raw json ↗
+          </a>
+          {!isActive ? (
+            <span className="px-2.5 py-1 text-xs font-mono rounded bg-[#1c1e24] border border-[#272930] text-[#eeeff2] group-hover:border-[#3b82f6] group-hover:text-[#3b82f6] transition-colors">
+              Load telemetry
+            </span>
+          ) : (
+            <span className="text-[11px] font-mono text-[#8a8f9c] px-2 py-1">
+              Loaded
+            </span>
           )}
         </div>
       </div>

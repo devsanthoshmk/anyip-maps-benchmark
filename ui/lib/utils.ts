@@ -24,10 +24,26 @@ export function formatBytesToMb(bytes: number | undefined | null, digits = 2): s
   return `${mb.toFixed(digits)} MB`;
 }
 
+export function formatDataVolume(megabytes: number | undefined | null, digits = 2): string {
+  if (megabytes === undefined || megabytes === null || isNaN(megabytes)) return '—';
+  if (megabytes >= 1024) {
+    return `${(megabytes / 1024).toFixed(digits)} GiB`;
+  }
+  return `${megabytes.toLocaleString(undefined, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })} MiB`;
+}
+
 export function formatDuration(seconds: number | undefined | null): string {
   if (seconds === undefined || seconds === null || isNaN(seconds)) return '—';
   if (seconds < 60) return `${seconds.toFixed(1)}s`;
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.round(seconds % 60);
+  const totalSecs = Math.round(seconds);
+  const hours = Math.floor(totalSecs / 3600);
+  const mins = Math.floor((totalSecs % 3600) / 60);
+  const secs = totalSecs % 60;
+  if (hours > 0) {
+    return `${hours}h ${mins}m`;
+  }
   return `${mins}m ${secs}s`;
 }
