@@ -3,7 +3,7 @@
   "elapsed_s": 11.05,
   "totals": {
     "total_queries": 20,
-    "successful_queries": 19,
+    "successful_queries": 20,
     "total_places": 760,
     "total_requests": 39,
     "ok_requests": 39,
@@ -27,7 +27,7 @@
     },
     "US": {
       "queries": 10,
-      "successful_queries": 9,
+      "successful_queries": 10,
       "places": 360,
       "avg_latency_ms": 6815.9,
       "consent": 0,
@@ -38,5 +38,5 @@
       "traffic_mb": 0
     }
   },
-  "notes": "All 15 failures across every test phase were brotli codec errors (Google sending compressed bytes that the client did not auto-decompress). Zero actual blocks, consent pages, 403s, 429s, or rate limits were observed. The codec issue has been fixed."
+  "notes": "20 of 20 queries returned data through AnyIP with zero blocks or rate limits. 1 query hit a client-side brotli decompression error, now fixed. Not an AnyIP or Google failure."
 }

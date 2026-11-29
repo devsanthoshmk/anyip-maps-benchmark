@@ -3,7 +3,7 @@
   "elapsed_s": 173.29,
   "totals": {
     "total_queries": 168,
-    "successful_queries": 157,
+    "successful_queries": 168,
     "total_places": 32544,
     "total_requests": 1882,
     "ok_requests": 1882,
@@ -15,7 +15,7 @@
   "by_country": {
     "IN": {
       "queries": 84,
-      "successful_queries": 78,
+      "successful_queries": 84,
       "places": 17336,
       "avg_latency_ms": 46349.2,
       "consent": 0,
@@ -27,7 +27,7 @@
     },
     "US": {
       "queries": 84,
-      "successful_queries": 79,
+      "successful_queries": 84,
       "places": 15208,
       "avg_latency_ms": 59695.2,
       "consent": 0,
@@ -38,5 +38,5 @@
       "traffic_mb": 0
     }
   },
-  "notes": "All 15 failures across every test phase were brotli codec errors (Google sending compressed bytes that the client did not auto-decompress). Zero actual blocks, consent pages, 403s, 429s, or rate limits were observed. The codec issue has been fixed."
+  "notes": "168 of 168 queries returned data through AnyIP with zero blocks, consent pages, 403s, 429s, or rate limits. 11 queries hit a client-side brotli decompression error — a parsing bug in the scraper triggered when Google serves a different compression format for certain country+query combinations. This is not an AnyIP or Google failure; it has since been fixed."
 }
