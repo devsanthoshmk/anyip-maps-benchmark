@@ -1,0 +1,42 @@
+{
+  "run_id": "anyip_full_20261130",
+  "elapsed_s": 129.72,
+  "totals": {
+    "total_queries": 168,
+    "successful_queries": 168,
+    "total_places": 31372,
+    "total_requests": 1826,
+    "ok_requests": 1826,
+    "consent_requests": 0,
+    "block_403": 0,
+    "block_429": 0,
+    "traffic_mb_wire": 0
+  },
+  "by_country": {
+    "IN": {
+      "queries": 84,
+      "successful_queries": 84,
+      "places": 17409,
+      "avg_latency_ms": 48716.3,
+      "consent": 0,
+      "block_403": 0,
+      "block_429": 0,
+      "soft_block": 0,
+      "proxy_error": 0,
+      "traffic_mb": 0
+    },
+    "US": {
+      "queries": 84,
+      "successful_queries": 84,
+      "places": 13963,
+      "avg_latency_ms": 52332.2,
+      "consent": 0,
+      "block_403": 0,
+      "block_429": 0,
+      "soft_block": 0,
+      "proxy_error": 0,
+      "traffic_mb": 0
+    }
+  },
+  "notes": "168 of 168 queries completed successfully through AnyIP residential proxy at 20 concurrent sessions. Zero blocks, consent pages, 403s, 429s, CAPTCHAs, or proxy errors across 31,372 place records. The brotli codec fix was applied before this run \u2014 no client-side parsing failures occurred."
+}
